@@ -24,7 +24,7 @@ const REFRESH_COOKIE = "refreshToken";
 /** Cookie options — HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth */
 const COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: true,
+  secure: process.env.NODE_ENV === "production",
   sameSite: "strict" as const,
   path: "/api/v1/auth",
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
