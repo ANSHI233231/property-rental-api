@@ -49,10 +49,10 @@ pipeline {
 
         stage('Generate Prisma Client') {
             steps {
-                dir("${APP_DIR}") {
+                dir("${APP_DIR}/apps/api") {
 
                     sh '''
-                    pnpm --filter api prisma generate
+                    pnpm prisma generate
                     '''
                 }
             }
@@ -60,10 +60,10 @@ pipeline {
 
         stage('Build API') {
             steps {
-                dir("${APP_DIR}") {
+                dir("${APP_DIR}/apps/api") {
 
                     sh '''
-                    pnpm --filter api build
+                    pnpm build
                     '''
                 }
             }
