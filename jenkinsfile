@@ -1,0 +1,81 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_DIR = '/home/kamal/anshika/property-rental'
+    }
+
+    stages {
+
+        stage('Update Main Repo') {
+            steps {
+                dir("${APP_DIR}") {
+
+                    sh '''
+                    git config --global --add safe.directory ${APP_DIR}
+
+                    git reset --hard
+                    git clean -fd
+
+                    git pull origin main
+                    '''
+                }
+            }
+        }
+
+        stage('Update Submodules') {
+            steps {
+                dir("${APP_DIR}") {
+
+                    sh '''
+                    git submodule sync
+
+                    git submodule update --init --recursive
+                    '''
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir("${APP_DIR}") {
+
+                    sh '''
+                    pnpm install --frozen-lockfile
+                    '''
+                }
+            }
+        }
+
+        stage('Generate Prisma Client') {
+            steps {
+                dir("${APP_DIR}") {
+
+                    sh '''
+                    pnpm --filter api prisma generate
+                    '''
+                }
+            }
+        }
+
+        stage('Build API') {
+            steps {
+                dir("${APP_DIR}") {
+
+                    sh '''
+                    pnpm --filter api build
+                    '''
+                }
+            }
+        }
+
+        stage('Restart API') {
+            steps {
+
+                sh '''
+                sudo -H -u kamal /usr/bin/pm2 restart anshika-backtend
+                '''
+            }
+        }
+    }
+}
